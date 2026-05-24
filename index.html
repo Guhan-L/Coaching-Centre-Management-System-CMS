@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPro CMS — Coaching Centre Management</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+  <!-- ════════════════════════════════════════════════
+       LOGIN PAGE
+  ════════════════════════════════════════════════ -->
+  <div id="login-page" class="login-page">
+    <div class="login-bg-grid"></div>
+    <div class="login-card">
+      <div class="login-logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">EduPro <em>CMS</em></span>
+      </div>
+      <h2 class="login-title">Welcome back</h2>
+      <p class="login-sub">Sign in to your coaching dashboard</p>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" placeholder="admin@coaching.com" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button class="btn-primary btn-full" id="login-btn">Sign In</button>
+      <p class="login-demo-note">Demo: use any valid Supabase credentials or enable email signups in your project.</p>
+      <div id="login-error" class="login-error hidden"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       MAIN APP
+  ════════════════════════════════════════════════ -->
+  <div id="app" class="app hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">EduPro <em>CMS</em></span>
+        <button class="sidebar-close" id="sidebar-close"><i data-lucide="x"></i></button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Overview</span>
+        <a class="nav-item active" data-page="dashboard">
+          <i data-lucide="layout-dashboard"></i> Dashboard
+        </a>
+        <a class="nav-item" data-page="revenue">
+          <i data-lucide="bar-chart-2"></i> Revenue Analytics
+        </a>
+        <a class="nav-item" data-page="performance">
+          <i data-lucide="trending-up"></i> Performance
+        </a>
+
+        <span class="nav-section-label">Management</span>
+        <a class="nav-item" data-page="students">
+          <i data-lucide="users"></i> Students
+        </a>
+        <a class="nav-item" data-page="batches">
+          <i data-lucide="layers"></i> Batches
+        </a>
+        <a class="nav-item" data-page="fees">
+          <i data-lucide="credit-card"></i> Fees
+        </a>
+        <a class="nav-item" data-page="faculty">
+          <i data-lucide="user-check"></i> Faculty
+        </a>
+
+        <span class="nav-section-label">Academics</span>
+        <a class="nav-item" data-page="marks">
+          <i data-lucide="book-open"></i> Marks
+        </a>
+        <a class="nav-item" data-page="tests">
+          <i data-lucide="clipboard-list"></i> Test Series
+        </a>
+
+        <span class="nav-section-label">Communication</span>
+        <a class="nav-item" data-page="contacts">
+          <i data-lucide="phone"></i> Contacts
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-logout" id="logout-btn">
+          <i data-lucide="log-out"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+
+      <!-- TOP NAVBAR -->
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle">
+          <i data-lucide="menu"></i>
+        </button>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+        <div class="topbar-right">
+          <div class="topbar-search">
+            <i data-lucide="search"></i>
+            <input type="text" id="global-search" placeholder="Search students, batches…" />
+          </div>
+          <div class="avatar-badge" id="user-avatar">A</div>
+        </div>
+      </header>
+
+      <!-- PAGE CONTENT -->
+      <main class="content-area" id="content-area">
+
+        <!-- ─── DASHBOARD PAGE ─────────────────────── -->
+        <section class="page active" id="page-dashboard">
+          <div class="page-header">
+            <div>
+              <h1>Dashboard</h1>
+              <p class="page-sub">Your coaching centre at a glance</p>
+            </div>
+            <div class="page-date" id="current-date"></div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-card accent-blue">
+              <div class="stat-icon"><i data-lucide="users"></i></div>
+              <div class="stat-body">
+                <div class="stat-label">Total Students</div>
+                <div class="stat-value" id="dash-students">0</div>
+                <div class="stat-delta positive">Active enrolments</div>
+              </div>
+            </div>
+            <div class="stat-card accent-green">
+              <div class="stat-icon"><i data-lucide="indian-rupee"></i></div>
+              <div class="stat-body">
+                <div class="stat-label">Total Revenue</div>
+                <div class="stat-value" id="dash-revenue">₹0</div>
+                <div class="stat-delta positive">Collected fees</div>
+              </div>
+            </div>
+            <div class="stat-card accent-amber">
+              <div class="stat-icon"><i data-lucide="alert-circle"></i></div>
+              <div class="stat-body">
+                <div class="stat-label">Pending Fees</div>
+                <div class="stat-value" id="dash-pending">₹0</div>
+                <div class="stat-delta warning">Dues outstanding</div>
+              </div>
+            </div>
+            <div class="stat-card accent-purple">
+              <div class="stat-icon"><i data-lucide="layers"></i></div>
+              <div class="stat-body">
+                <div class="stat-label">Total Batches</div>
+                <div class="stat-value" id="dash-batches">0</div>
+                <div class="stat-delta positive">Running batches</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="dash-widget">
+              <div class="widget-header">
+                <span>Recent Students</span>
+                <button class="btn-text" data-page="students">View all →</button>
+              </div>
+              <table class="mini-table">
+                <thead><tr><th>Name</th><th>Course</th><th>Status</th></tr></thead>
+                <tbody id="dash-recent-students"><tr><td colspan="3" class="empty-row">Loading…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="dash-widget">
+              <div class="widget-header">
+                <span>Fee Summary</span>
+                <button class="btn-text" data-page="fees">View all →</button>
+              </div>
+              <div class="fee-summary-bars" id="dash-fee-bars">
+                <div class="fee-bar-item">
+                  <div class="fee-bar-label"><span>Paid</span><span id="fee-bar-paid-pct">0%</span></div>
+                  <div class="fee-bar-track"><div class="fee-bar-fill green" id="fee-bar-paid-fill" style="width:0%"></div></div>
+                </div>
+                <div class="fee-bar-item">
+                  <div class="fee-bar-label"><span>Pending</span><span id="fee-bar-pending-pct">0%</span></div>
+                  <div class="fee-bar-track"><div class="fee-bar-fill amber" id="fee-bar-pending-fill" style="width:0%"></div></div>
+                </div>
+                <div class="fee-bar-item">
+                  <div class="fee-bar-label"><span>Overdue</span><span id="fee-bar-overdue-pct">0%</span></div>
+                  <div class="fee-bar-track"><div class="fee-bar-fill red" id="fee-bar-overdue-fill" style="width:0%"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="dash-widget">
+              <div class="widget-header"><span>Quick Actions</span></div>
+              <div class="quick-actions">
+                <button class="qa-btn" data-page="students" data-action="add"><i data-lucide="user-plus"></i> Add Student</button>
+                <button class="qa-btn" data-page="fees" data-action="add"><i data-lucide="plus-circle"></i> Record Fee</button>
+                <button class="qa-btn" data-page="batches" data-action="add"><i data-lucide="layers"></i> New Batch</button>
+                <button class="qa-btn" data-page="marks" data-action="add"><i data-lucide="book-open"></i> Add Marks</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─── REVENUE ANALYTICS ──────────────────── -->
+        <section class="page" id="page-revenue">
+          <div class="page-header">
+            <div><h1>Revenue Analytics</h1><p class="page-sub">Financial overview & fee insights</p></div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-card accent-green">
+              <div class="stat-icon"><i data-lucide="trending-up"></i></div>
+              <div class="stat-body">
+                <div class="stat-label">Total Collected</div>
+                <div class="stat-value" id="rev-collected">₹0</div>
+                <div class="stat-delta positive">All time</div>
+              </div>
+            </div>
+            <div class="stat-card accent-amber">
+              <div class="stat-icon"><i data-lucide="clock"></i></div>
+              <div class="stat-body">
+                <div class="stat-label">Outstanding</div>
+                <div class="stat-value" id="rev-outstanding">₹0</div>
+                <div class="stat-delta warning">Pending collection</div>
+              </div>
+            </div>
+            <div class="stat-card accent-blue">
+              <div class="stat-icon"><i data-lucide="users"></i></div>
+              <div class="stat-body">
+                <div class="stat-label">Paying Students</div>
+                <div class="stat-value" id="rev-paying">0</div>
+                <div class="stat-delta positive">Enrolments</div>
+              </div>
+            </div>
+            <div class="stat-card accent-purple">
+              <div class="stat-icon"><i data-lucide="percent"></i></div>
+              <div class="stat-body">
+                <div class="stat-label">Collection Rate</div>
+                <div class="stat-value" id="rev-rate">0%</div>
+                <div class="stat-delta positive">Efficiency</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid rev-grid">
+            <div class="dash-widget span-2">
+              <div class="widget-header"><span>Revenue Trend</span><span class="badge-pill">Placeholder</span></div>
+              <div class="chart-placeholder">
+                <div class="chart-bars">
+                  <div class="chart-bar-wrap"><div class="chart-bar" style="height:55%"></div><span>Jan</span></div>
+                  <div class="chart-bar-wrap"><div class="chart-bar" style="height:70%"></div><span>Feb</span></div>
+                  <div class="chart-bar-wrap"><div class="chart-bar" style="height:45%"></div><span>Mar</span></div>
+                  <div class="chart-bar-wrap"><div class="chart-bar" style="height:80%"></div><span>Apr</span></div>
+                  <div class="chart-bar-wrap"><div class="chart-bar" style="height:65%"></div><span>May</span></div>
+                  <div class="chart-bar-wrap"><div class="chart-bar" style="height:90%"></div><span>Jun</span></div>
+                  <div class="chart-bar-wrap"><div class="chart-bar active" style="height:75%"></div><span>Jul</span></div>
+                </div>
+                <p class="chart-note">Connect your data to see live revenue trends</p>
+              </div>
+            </div>
+            <div class="dash-widget">
+              <div class="widget-header"><span>Fee Status Distribution</span></div>
+              <div class="donut-placeholder">
+                <div class="donut-ring">
+                  <div class="donut-center" id="donut-center-text">—</div>
+                </div>
+                <div class="donut-legend" id="donut-legend"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-widget" style="margin-top:1.5rem;">
+            <div class="widget-header"><span>Fee Collection Table</span></div>
+            <div class="table-toolbar">
+              <input type="text" class="table-search" id="rev-search" placeholder="Search student…" />
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="rev-table">
+                <thead><tr>
+                  <th>Student</th><th>Total Fees</th><th>Paid</th><th>Due</th><th>Status</th><th>Due Date</th>
+                </tr></thead>
+                <tbody id="rev-tbody"><tr><td colspan="6" class="empty-row">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─── PERFORMANCE PAGE ───────────────────── -->
+        <section class="page" id="page-performance">
+          <div class="page-header">
+            <div><h1>Performance Analysis</h1><p class="page-sub">Student academic insights</p></div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-card accent-blue">
+              <div class="stat-icon"><i data-lucide="award"></i></div>
+              <div class="stat-body">
+                <div class="stat-label">Avg Score</div>
+                <div class="stat-value" id="perf-avg">—</div>
+                <div class="stat-delta positive">Across all tests</div>
+              </div>
+            </div>
+            <div class="stat-card accent-green">
+              <div class="stat-icon"><i data-lucide="star"></i></div>
+              <div class="stat-body">
+                <div class="stat-label">Top Scorer</div>
+                <div class="stat-value" id="perf-top">—</div>
+                <div class="stat-delta positive">Highest marks</div>
+              </div>
+            </div>
+            <div class="stat-card accent-amber">
+              <div class="stat-icon"><i data-lucide="activity"></i></div>
+              <div class="stat-body">
+                <div class="stat-label">Tests Conducted</div>
+                <div class="stat-value" id="perf-tests">0</div>
+                <div class="stat-delta positive">Total tests</div>
+              </div>
+            </div>
+            <div class="stat-card accent-purple">
+              <div class="stat-icon"><i data-lucide="book"></i></div>
+              <div class="stat-body">
+                <div class="stat-label">Subjects Tracked</div>
+                <div class="stat-value" id="perf-subjects">0</div>
+                <div class="stat-delta positive">Unique subjects</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="dash-widget">
+              <div class="widget-header"><span>Top Scorers</span></div>
+              <table class="mini-table">
+                <thead><tr><th>Rank</th><th>Student</th><th>Subject</th><th>Score</th></tr></thead>
+                <tbody id="perf-top-table"><tr><td colspan="4" class="empty-row">No data yet</td></tr></tbody>
+              </table>
+            </div>
+            <div class="dash-widget">
+              <div class="widget-header"><span>Subject-wise Average</span><span class="badge-pill">Placeholder</span></div>
+              <div class="chart-placeholder compact">
+                <div class="hbar-list" id="perf-subject-bars">
+                  <p class="chart-note">Add marks to see subject analytics</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-widget" style="margin-top:1.5rem;">
+            <div class="widget-header"><span>All Student Marks</span></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Student</th><th>Subject</th><th>Test</th><th>Obtained</th><th>Total</th><th>%</th><th>Date</th></tr></thead>
+                <tbody id="perf-marks-tbody"><tr><td colspan="7" class="empty-row">No marks recorded</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─── STUDENTS PAGE ──────────────────────── -->
+        <section class="page" id="page-students">
+          <div class="page-header">
+            <div><h1>Students</h1><p class="page-sub">Manage all enrolled students</p></div>
+            <button class="btn-primary" id="add-student-btn"><i data-lucide="plus"></i> Add Student</button>
+          </div>
+          <div class="table-toolbar">
+            <input type="text" class="table-search" id="student-search" placeholder="Search by name, email…" />
+            <select class="table-filter" id="student-filter-batch">
+              <option value="">All Batches</option>
+            </select>
+            <select class="table-filter" id="student-filter-status">
+              <option value="">All Fee Status</option>
+              <option value="paid">Paid</option>
+              <option value="pending">Pending</option>
+              <option value="overdue">Overdue</option>
+            </select>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="student-table">
+              <thead><tr>
+                <th>Name</th><th>Phone</th><th>Course</th><th>Batch</th><th>Join Date</th><th>Fee Status</th><th>Actions</th>
+              </tr></thead>
+              <tbody id="student-tbody"><tr><td colspan="7" class="empty-row">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ─── BATCHES PAGE ───────────────────────── -->
+        <section class="page" id="page-batches">
+          <div class="page-header">
+            <div><h1>Batches</h1><p class="page-sub">Manage course batches & timings</p></div>
+            <button class="btn-primary" id="add-batch-btn"><i data-lucide="plus"></i> Add Batch</button>
+          </div>
+          <div class="batch-cards-grid" id="batch-cards">
+            <div class="empty-state">Loading batches…</div>
+          </div>
+        </section>
+
+        <!-- ─── FEES PAGE ──────────────────────────── -->
+        <section class="page" id="page-fees">
+          <div class="page-header">
+            <div><h1>Fee Management</h1><p class="page-sub">Track payments & dues</p></div>
+            <button class="btn-primary" id="add-fee-btn"><i data-lucide="plus"></i> Record Fee</button>
+          </div>
+          <div class="table-toolbar">
+            <input type="text" class="table-search" id="fee-search" placeholder="Search student…" />
+            <select class="table-filter" id="fee-filter-status">
+              <option value="">All Status</option>
+              <option value="paid">Paid</option>
+              <option value="pending">Pending</option>
+              <option value="overdue">Overdue</option>
+            </select>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr>
+                <th>Student</th><th>Total</th><th>Paid</th><th>Due</th><th>Due Date</th><th>Status</th><th>Actions</th>
+              </tr></thead>
+              <tbody id="fee-tbody"><tr><td colspan="7" class="empty-row">Loading…</td></tr></tbody>
+            </table>
+          </div>
+
+          <!-- Receipt placeholder -->
+          <div class="receipt-section">
+            <div class="receipt-card" id="receipt-placeholder">
+              <div class="receipt-header">
+                <span class="logo-icon small">⬡</span>
+                <div>
+                  <strong>EduPro Coaching Centre</strong>
+                  <p>Fee Receipt</p>
+                </div>
+              </div>
+              <div class="receipt-body">
+                <div class="receipt-row"><span>Receipt No.</span><span>#——</span></div>
+                <div class="receipt-row"><span>Student</span><span id="r-student">—</span></div>
+                <div class="receipt-row"><span>Amount Paid</span><span id="r-amount">₹—</span></div>
+                <div class="receipt-row"><span>Date</span><span id="r-date">—</span></div>
+                <div class="receipt-row"><span>Status</span><span id="r-status">—</span></div>
+              </div>
+              <button class="btn-outline" onclick="window.print()"><i data-lucide="printer"></i> Print Receipt</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─── FACULTY PAGE ───────────────────────── -->
+        <section class="page" id="page-faculty">
+          <div class="page-header">
+            <div><h1>Faculty</h1><p class="page-sub">Manage teaching staff</p></div>
+            <button class="btn-primary" id="add-faculty-btn"><i data-lucide="plus"></i> Add Faculty</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr>
+                <th>Name</th><th>Subject</th><th>Phone</th><th>Batch</th><th>Actions</th>
+              </tr></thead>
+              <tbody id="faculty-tbody"><tr><td colspan="5" class="empty-row">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ─── MARKS PAGE ─────────────────────────── -->
+        <section class="page" id="page-marks">
+          <div class="page-header">
+            <div><h1>Marks Management</h1><p class="page-sub">Subject & test-wise marks</p></div>
+            <button class="btn-primary" id="add-marks-btn"><i data-lucide="plus"></i> Add Marks</button>
+          </div>
+          <div class="table-toolbar">
+            <input type="text" class="table-search" id="marks-search" placeholder="Search student or subject…" />
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr>
+                <th>Student</th><th>Subject</th><th>Test Name</th><th>Obtained</th><th>Total</th><th>%</th><th>Date</th><th>Actions</th>
+              </tr></thead>
+              <tbody id="marks-tbody"><tr><td colspan="8" class="empty-row">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ─── TEST SERIES PAGE ───────────────────── -->
+        <section class="page" id="page-tests">
+          <div class="page-header">
+            <div><h1>Test Series</h1><p class="page-sub">Manage tests & score tracking</p></div>
+            <button class="btn-primary" id="add-test-btn"><i data-lucide="plus"></i> Create Test</button>
+          </div>
+          <div class="test-cards-grid" id="test-cards">
+            <div class="empty-state">Loading tests…</div>
+          </div>
+        </section>
+
+        <!-- ─── CONTACTS PAGE ──────────────────────── -->
+        <section class="page" id="page-contacts">
+          <div class="page-header">
+            <div><h1>Contacts</h1><p class="page-sub">Student & parent directory</p></div>
+          </div>
+          <div class="table-toolbar">
+            <input type="text" class="table-search" id="contact-search" placeholder="Search name or phone…" />
+          </div>
+          <div class="contact-cards-grid" id="contact-cards">
+            <div class="empty-state">Loading contacts…</div>
+          </div>
+        </section>
+
+      </main><!-- /content-area -->
+    </div><!-- /main-wrapper -->
+  </div><!-- /app -->
+
+  <!-- ════════════════════════════════════════════════
+       TOAST NOTIFICATION
+  ════════════════════════════════════════════════ -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ════════════════════════════════════════════════
+       MODALS
+  ════════════════════════════════════════════════ -->
+
+  <!-- Student Modal -->
+  <div class="modal-overlay hidden" id="modal-student">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-student-title">Add Student</h3>
+        <button class="modal-close" data-modal="modal-student"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="s-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="s-name" placeholder="e.g. Arun Kumar" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="s-email" placeholder="student@email.com" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone *</label>
+            <input type="tel" id="s-phone" placeholder="10-digit number" maxlength="10" />
+          </div>
+          <div class="form-group">
+            <label>Parent Phone</label>
+            <input type="tel" id="s-parent-phone" placeholder="Parent contact" maxlength="10" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Course *</label>
+            <input type="text" id="s-course" placeholder="e.g. JEE Mains" />
+          </div>
+          <div class="form-group">
+            <label>Batch</label>
+            <select id="s-batch">
+              <option value="">Select Batch</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Join Date</label>
+            <input type="date" id="s-join-date" />
+          </div>
+          <div class="form-group">
+            <label>Fee Status</label>
+            <select id="s-fee-status">
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+              <option value="overdue">Overdue</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-modal="modal-student">Cancel</button>
+        <button class="btn-primary" id="save-student-btn">Save Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Modal -->
+  <div class="modal-overlay hidden" id="modal-batch">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-batch-title">Add Batch</h3>
+        <button class="modal-close" data-modal="modal-batch"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="b-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Batch Name *</label>
+            <input type="text" id="b-name" placeholder="e.g. 2025-26 Batch" />
+          </div>
+          
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-modal="modal-batch">Cancel</button>
+        <button class="btn-primary" id="save-batch-btn">Save Batch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fee Modal -->
+  <div class="modal-overlay hidden" id="modal-fee">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-fee-title">Record Fee</h3>
+        <button class="modal-close" data-modal="modal-fee"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="f-id" />
+        <div class="form-group">
+          <label>Student *</label>
+          <select id="f-student">
+            <option value="">Select Student</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Total Fees *</label>
+            <input type="number" id="f-total" placeholder="e.g. 50000" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Amount Paid *</label>
+            <input type="number" id="f-paid" placeholder="e.g. 25000" min="0" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" id="f-due-date" />
+          </div>
+          <div class="form-group">
+            <label>Payment Status</label>
+            <select id="f-status">
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+              <option value="overdue">Overdue</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-modal="modal-fee">Cancel</button>
+        <button class="btn-primary" id="save-fee-btn">Save Fee</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Faculty Modal -->
+  <div class="modal-overlay hidden" id="modal-faculty">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-faculty-title">Add Faculty</h3>
+        <button class="modal-close" data-modal="modal-faculty"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="fac-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Faculty Name *</label>
+            <input type="text" id="fac-name" placeholder="e.g. Dr. Priya Sharma" />
+          </div>
+          <div class="form-group">
+            <label>Subject *</label>
+            <input type="text" id="fac-subject" placeholder="e.g. Physics" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone *</label>
+            <input type="tel" id="fac-phone" placeholder="10-digit number" maxlength="10" />
+          </div>
+          <div class="form-group">
+            <label>Assigned Batch</label>
+            <select id="fac-batch">
+              <option value="">Select Batch</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-modal="modal-faculty">Cancel</button>
+        <button class="btn-primary" id="save-faculty-btn">Save Faculty</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Marks Modal -->
+  <div class="modal-overlay hidden" id="modal-marks">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-marks-title">Add Marks</h3>
+        <button class="modal-close" data-modal="modal-marks"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="m-id" />
+        <div class="form-group">
+          <label>Student *</label>
+          <select id="m-student">
+            <option value="">Select Student</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Subject *</label>
+            <input type="text" id="m-subject" placeholder="e.g. Physics" />
+          </div>
+          <div class="form-group">
+            <label>Test Name *</label>
+            <input type="text" id="m-test" placeholder="e.g. Unit Test 1" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Marks Obtained *</label>
+            <input type="number" id="m-obtained" placeholder="e.g. 85" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Total Marks *</label>
+            <input type="number" id="m-total" placeholder="e.g. 100" min="1" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="m-date" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-modal="modal-marks">Cancel</button>
+        <button class="btn-primary" id="save-marks-btn">Save Marks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Test Modal -->
+  <div class="modal-overlay hidden" id="modal-test">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-test-title">Create Test</h3>
+        <button class="modal-close" data-modal="modal-test"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="t-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Test Name *</label>
+            <input type="text" id="t-name" placeholder="e.g. Mid-Term 2025" />
+          </div>
+          <div class="form-group">
+            <label>Subject *</label>
+            <input type="text" id="t-subject" placeholder="e.g. Chemistry" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Total Marks *</label>
+            <input type="number" id="t-total" placeholder="e.g. 100" min="1" />
+          </div>
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="t-date" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Batch</label>
+          <select id="t-batch">
+            <option value="">All Batches</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-modal="modal-test">Cancel</button>
+        <button class="btn-primary" id="save-test-btn">Save Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-overlay hidden" id="modal-confirm">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>Confirm Delete</h3>
+        <button class="modal-close" data-modal="modal-confirm"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-msg">Are you sure you want to delete this record?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-modal="modal-confirm">Cancel</button>
+        <button class="btn-danger" id="confirm-delete-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
